@@ -1,3 +1,4 @@
+import {drawLot,edges,sizes,parkSprite} from './lots';
 import {rotate,orientMask} from './view';
 import {landscape,river} from './valley';
 import Phaser from 'phaser';
@@ -15,9 +16,13 @@ export class CityScene extends Phaser.Scene {
   private lastFrame=0;
   private world!:Phaser.Textures.CanvasTexture;
   private baseZoom=1;
+  private viewportSize="";
   private reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   private fit(){
     const camera=this.cameras.main;
+    const size=camera.width+"x"+camera.height;
+    if(this.viewportSize===size)return;
+    this.viewportSize=size;
     this.baseZoom=Math.min(camera.width,camera.height)/620;
     camera.setBounds(-704,-704,2048,2048);
     this.resetCamera();
@@ -43,7 +48,7 @@ export class CityScene extends Phaser.Scene {
   private lastRoad='';
   private inspectTween?:Phaser.Tweens.Tween;
   constructor(private bridge:Bridge){super('City');}
-  preload():void {for(const id of Object.keys(BUILDINGS))this.load.image(id,import.meta.env.BASE_URL+'assets/sprites/'+id+'.png');}
+  preload():void {for(const id of Object.keys(BUILDINGS))this.load.image(id,id==='park'?parkSprite():import.meta.env.BASE_URL+'assets/sprites/'+id+'.png');}
   create():void {
     this.cameras.main.setBackgroundColor('#446a44');
     this.cameras.main.centerOn(OFFSET+GRID/2,OFFSET+GRID/2);
@@ -116,7 +121,7 @@ export class CityScene extends Phaser.Scene {
         for(let i=0;i<5;i++){
           const f=(t*.43+i*.2+x*.011)%1;
           const size=Math.floor(2+f*5);
-          g.fillStyle(0xf4f1d5,.55*(1-f)).fillRect(Math.round(x+(power?11:22)+f*11+Math.sin(t+i)),Math.round(y-(power?14:10)-f*20),size,size);
+          g.fillStyle(0xf4f1d5,.55*(1-f)).fillRect(Math.round(x+(power?13:20)+f*11+Math.sin(t+i)),Math.round(y-(power?3:0)-f*20),size,size);
         }
       }
       if(piece.building==='park'){
@@ -140,18 +145,21 @@ export class CityScene extends Phaser.Scene {
         if(mask&4)this.roads.fillRect(left+inset,top+32-inset,w,inset);
         if(mask&8)this.roads.fillRect(left,top+inset,inset,w);
       }
+      const junction=[7,11,13,14,15].includes(mask);
+      const stripes=junction?edges(this.bridge.city,p,this.orientation).crossings:0;
       this.roads.fillStyle(0xffdb83);
+      if(!junction){
       if(mask&1)this.roads.fillRect(left+15,top+2,2,7);
       if(mask&2)this.roads.fillRect(left+23,top+15,7,2);
       if(mask&4)this.roads.fillRect(left+15,top+23,2,7);
       if(mask&8)this.roads.fillRect(left+2,top+15,7,2);
-      if([7,11,13,14,15].includes(mask)){
+      }else{
         for(let k=8;k<=23;k+=4){
           this.roads.fillStyle(0xe9e6cd);
-          if(mask&1)this.roads.fillRect(left+k,top+2,2,4);
-          if(mask&4)this.roads.fillRect(left+k,top+26,2,4);
-          if(mask&2)this.roads.fillRect(left+26,top+k,4,2);
-          if(mask&8)this.roads.fillRect(left+2,top+k,4,2);
+          if(stripes&1)this.roads.fillRect(left+k,top+2,2,4);
+          if(stripes&4)this.roads.fillRect(left+k,top+26,2,4);
+          if(stripes&2)this.roads.fillRect(left+26,top+k,4,2);
+          if(stripes&8)this.roads.fillRect(left+2,top+k,4,2);
         }
       }
     }
@@ -159,13 +167,13 @@ export class CityScene extends Phaser.Scene {
     this.buildings.forEach(s=>s.destroy());this.buildings=[];
     for(const p of this.bridge.city.buildings()){
       const pos=this.pixel(p.origin);
-      this.roads.fillStyle(0x223c29,.32).fillEllipse(pos.x+17,pos.y+27,29,10);
-      const s=this.add.image(pos.x+16,pos.y+32,p.building).setOrigin(.5,this.anchor(p.building)).setDepth(10+pos.y+pos.x*.001);
+      drawLot(this.roads,pos.x,pos.y,p.building,edges(this.bridge.city,p.origin,this.orientation));
+      const s=this.add.image(pos.x+16,pos.y+23,p.building).setOrigin(.5,this.anchor(p.building)).setScale(sizes[p.building]).setDepth(10+pos.y+pos.x*.001);
       this.buildings.push(s);
     }
     this.refreshPreview();
   }
-  private anchor(id:BuildingId){return ({market:42,park:43,workshop:43,cottage:48,power:47,water:48})[id]/48;}
+  private anchor(id:BuildingId){return ({market:41,park:41,workshop:43,cottage:48,power:47,water:48})[id]/48;}
   private refreshPreview(pointer=this.input.activePointer):void{
     if(!this.overlay)return;
     this.overlay.clear();this.preview.setVisible(false);
@@ -185,7 +193,7 @@ export class CityScene extends Phaser.Scene {
     const tiles=building?this.bridge.city.footprint(building,p):[p];
     for(const t of tiles){const pos=this.pixel(t);this.overlay.fillStyle(color,.28).fillRect(pos.x,pos.y,32,32).lineStyle(2,color,.95).strokeRect(pos.x+1,pos.y+1,30,30);}
     if(building){
-      const pos=this.pixel(p);this.preview.setTexture(building).setOrigin(.5,this.anchor(building)).setPosition(pos.x+16,pos.y+32).setTint(validation.ok?0xffffff:0xf0a2a0).setVisible(true);
+      const pos=this.pixel(p);this.preview.setTexture(building).setOrigin(.5,this.anchor(building)).setScale(sizes[building]).setPosition(pos.x+16,pos.y+23).setTint(validation.ok?0xffffff:0xf0a2a0).setVisible(true);
       if(validation.ok)for(const {piece} of this.bridge.city.potentialSynergies(building,p)){
         const target=this.pixel(piece.origin);this.overlay.lineStyle(2,0xf5ed9b).strokeRect(target.x+2,target.y+2,28,28);
       }
@@ -218,10 +226,10 @@ export class CityScene extends Phaser.Scene {
     this.bridge.audio.play(tool.kind==='card'?'place':tool.kind==='road'?'road':'undo');
     this.redraw();
     if(building){
-      const pos=this.pixel(p),image=this.buildings.find(s=>s.x===pos.x+16&&s.y===pos.y+32);
+      const pos=this.pixel(p),image=this.buildings.find(s=>s.x===pos.x+16&&s.y===pos.y+23);
       if(image&&!this.reduced){
-        image.setY(image.y-10).setScale(1,.94);
-        this.tweens.add({targets:image,y:pos.y+32,scaleX:1,scaleY:1,duration:175,ease:'Back.Out'});
+        image.setY(image.y-10).setScale(sizes[building],sizes[building]*.94);
+        this.tweens.add({targets:image,y:pos.y+23,scaleX:sizes[building],scaleY:sizes[building],duration:175,ease:'Back.Out'});
       }
       for(let i=0;!this.reduced&&i<7;i++){
         const dust=this.add.rectangle(pos.x+16,pos.y+28,2,2,0xeee2ba,.9).setDepth(950);

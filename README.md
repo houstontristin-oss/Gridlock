@@ -4,7 +4,7 @@
 
 I am developing Gridlock as an original turn-based city-building strategy game. I want a compact browser game where planning a city, combining buildings and solving transportation problems is enjoyable even without constant progression rewards.
 
-## v0.1.2 — Greenfield
+## v0.1.3 — Greenfield neighborhoods
 
 This is the first playable prototype. Place six user-supplied building designs using cards, connect them with road tiles, review local road access and potential synergies, and begin another turn.
 
@@ -59,3 +59,6 @@ CI runs on pushes to main and pull requests. Pages is opt-in. Enable GitHub Acti
 ## Art and audio
 
 The six 32 × 48 PNGs are the supplied drafts with lossless format conversion where needed. The prototype uses procedural scenery, road markings and audio. The original reference sheet and art bible document the earlier placeholder stage.
+
+### Neighborhood rendering
+Lots share sidewalks, and a driveway reaches each directly adjacent road. These details are cosmetic. A walking path between two lots does not give both road access. Junctions only show zebra stripes toward straight road segments. The original park file is preserved. A flat pair of trees and a bench drawn in src/game/lots.ts temporarily replace its raised base in the card and on the map. The current facades face the camera while the board turns.

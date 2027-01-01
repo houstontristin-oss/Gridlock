@@ -31,3 +31,9 @@ The camera rotates the logical grid in quarter turns. Trees and buildings stay u
 
 ## Replacing the workshop
 Export the revised draft as a 32 × 48 RGBA PNG to public/assets/sprites/workshop.png. Run npm run validate:art and inspect it in npm run dev. The standalone HTML is a snapshot and must be rebuilt to pick up replacements.
+
+## 0.1.3 direction
+
+Keep the four cardinal views. Use Q and E to turn, or WASD to pan. Save scenery as separate transparent props. The river and terrain come from world coordinates. Keep animated effects separate from the sprites. The park now has a temporary flat illustration, so the first three optional assets are maple, fir and covered bridge. The bridge should run along a horizontal axis. A perpendicular view can follow when the bridge is playable.
+
+Wildlife ideas reserved for later are a white-tailed deer in Greenfield, a fox near Sakuragawa's rail line, a gull above Costa Verde's harbor and an Arctic hare in Nordhaven. These should reward curiosity without affecting city scores.

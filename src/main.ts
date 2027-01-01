@@ -1,3 +1,4 @@
+import {parkSprite} from './game/lots';
 import { controlsMarkup } from './controls';
 import Phaser from 'phaser';
 import { City } from './core/city';
@@ -16,7 +17,7 @@ app.innerHTML=`
     <section class="game-panel">
       <div class="board-head"><div><h2>Greenfield</h2><p id="board-summary">16 × 16 · Empty city</p></div><div class="camera-controls"><button id="ccw" aria-label="Turn left">↶</button><b id="bearing" title="Direction at top">N</b><button id="cw" aria-label="Turn right">↷</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="center" aria-label="Reset camera">◎</button><button id="zoom-in" aria-label="Zoom in">+</button></div></div>
       <div id="board" aria-label="City building grid"></div>
-      <div class="board-foot"><span><span class="key">WASD</span> or right-drag to pan · Middle-drag to turn</span><span id="status" role="status">Select a building card or road to start.</span></div>
+      <div class="board-foot"><span><span class="key">WASD</span> or right-drag to pan · Q / E to turn</span><span id="status" role="status">Select a building card or road to start.</span></div>
       <div class="hand-heading"><div><h3>Building hand</h3><p id="hand-count">7 available</p></div><span class="hint">Select a card, then choose a tile.</span></div>
       <div id="hand" class="hand" aria-label="Building cards"></div>
     </section>
@@ -30,7 +31,7 @@ app.innerHTML=`
       <div class="turn-bottom"><button id="advance" class="primary">Run simulation <span>→</span></button><p id="advance-hint">Foundation build: checks road access and potential synergies.</p><button id="restart" class="text-button">Restart city</button></div>
     </aside>
   </main>
-  <footer><span>GRIDLOCK · v0.1.2 Foundation prototype</span><span>Greenfield · structural review only</span></footer>${controlsMarkup}`;
+  <footer><span>GRIDLOCK · v0.1.3 Foundation prototype</span><span>Greenfield · structural review only</span></footer>${controlsMarkup}`;
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 let city=new City();
 let tool:Tool=null;
@@ -92,6 +93,7 @@ function render(){
     b.style.setProperty('--card-color',def.color);b.dataset.card=String(card.id);b.disabled=!buildingPhase;
     b.setAttribute('aria-pressed',String(tool?.kind==='card'&&tool.cardId===card.id));
     b.innerHTML=`<span class="card-type">${def.category}</span><span class="sprite-field"><img src="${import.meta.env.BASE_URL}assets/sprites/${def.sprite}.png" alt=""></span><strong>${def.name}</strong><span class="card-meta">1 tile</span>`;
+    if(card.building==='park')b.querySelector('img')!.src=parkSprite();
     b.addEventListener('pointerenter',()=>audio.play('hover'));b.addEventListener('click',()=>setTool(tool?.kind==='card'&&tool.cardId===card.id?null:{kind:'card',cardId:card.id}));
     if(!previous.has(String(card.id))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
       b.animate([{opacity:0,transform:'translateY(14px) rotate(4deg)'},{opacity:1,transform:'none'}],{duration:230,delay:45*(h.children.length%7),fill:'backwards'});
