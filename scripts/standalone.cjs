@@ -5,4 +5,4 @@ const atlas=Object.fromEntries(fs.readdirSync(path+'sprites').filter(x=>x.endsWi
 js=js.replace(/"\.\/assets\/sprites\/"\+([\w$]+)\+"\.png"/g,'window.gridSprites[$1]').replace(/\.\/assets\/sprites\/\$\{([^}]+)\}\.png/g,'${window.gridSprites[$1]}');
 if(js.includes('./assets/sprites/'))throw Error('missing image');
 const html=fs.readFileSync('dist/index.html','utf8').replace(/<script type="module".*<\/script>/,'').replace(/<link rel="stylesheet".*>/,()=>'<style>'+css+'</style>').replace('</body>',()=>'<script type="module">window.gridSprites='+JSON.stringify(atlas)+';'+js.replace(/<\/script/gi,'<\\/script')+'</script></body>');
-fs.writeFileSync('Gridlock-0.1.2.html',html)
+fs.writeFileSync('Gridlock-0.1.4.html',html)
