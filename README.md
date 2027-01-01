@@ -4,11 +4,13 @@
 
 I am developing Gridlock as an original turn-based city-building strategy game. I want a compact browser game where planning a city, combining buildings and solving transportation problems is enjoyable even without constant progression rewards.
 
-## v0.1.1 — The Foundation
+## v0.1.2 — Greenfield
 
-This is the first playable prototype. Place six original placeholder buildings using cards, connect them with road tiles, review local road access and potential synergies, and begin another turn.
+This is the first playable prototype. Place six user-supplied building designs using cards, connect them with road tiles, review local road access and potential synergies, and begin another turn.
 
 The simulation phase currently performs a **structural inspection**, not real traffic, economic or utility simulation. The resources and modes described in the design document are roadmap features, not implemented gameplay.
+
+Middle-drag horizontally, press Q/E or use the camera arrows to turn the view in 90° steps. The same artwork faces the player in all four views. Rotation is suspended during the structural scan. The river, falling leaves, industrial smoke and park sparkles use procedural animation. Reduced motion disables these effects. No progress persists across reloads.
 
 ## Run locally
 
@@ -38,7 +40,11 @@ npm run build
 npm run preview
 ```
 
+After building, run `node scripts/standalone.cjs` from the repository root to create an offline HTML snapshot. This bundler expects the pinned Vite output format.
+
 ## Design documents
+
+- [New landscape prompts and camera plan](docs/Greenfield-Art.md)
 
 - [Two-sentence sprite prompts](docs/Gridlock-Prompts.md)
 - [Game design and roadmap](docs/GAME_DESIGN.md)
@@ -48,8 +54,8 @@ npm run preview
 
 ## GitHub Pages
 
-The project includes CI and a Pages deployment workflow. Create an empty GitHub repository, commit/push this source, then under Settings → Pages select GitHub Actions as the source before running the deployment workflow. The initial workflow may need to be rerun once Pages is enabled. Nothing has been published yet.
+CI runs on pushes to main and pull requests. Pages is opt-in. Enable GitHub Actions as the Pages source, then manually run Deploy Gridlock from Actions when ready to publish.
 
 ## Art and audio
 
-All bundled sprite art is original prototype art. Use the art blueprint to produce consistent Aseprite replacements, all 32×48 RGBA. Original short procedural sound effects validate placement feedback; fully authored sound assets are planned later. No music is included.
+The six 32 × 48 PNGs are the supplied drafts with lossless format conversion where needed. The prototype uses procedural scenery, road markings and audio. The original reference sheet and art bible document the earlier placeholder stage.

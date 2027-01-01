@@ -12,6 +12,7 @@ export const controlsMarkup = `
     </dl>
     <h3>Camera &amp; menu</h3>
     <dl>
+      <dt>Turn 90°</dt><dd>Middle-drag or Q / E</dd>
       <dt>Pan</dt><dd>WASD, arrows or right-drag</dd>
       <dt>Zoom</dt><dd>Scroll or <kbd>−</kbd> <kbd>+</kbd></dd>
       <dt>Reset view</dt><dd><kbd>0</kbd> or ◎</dd>

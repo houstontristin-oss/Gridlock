@@ -7,7 +7,7 @@
 .workspace{max-width:1320px;margin:0 auto;padding:24px 26px 14px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(275px,1fr);gap:20px;align-items:start}.game-panel,.side-panel{border:1px solid var(--border);border-radius:14px;background:#24382f;overflow:hidden;box-shadow:0 16px 38px #0c191741}
 .board-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:8px}.board-head h2,.phase-box h2{font-size:21px;line-height:1.15;margin:0 0 4px;font-weight:750}.board-head p,.hand-heading p{font-size:12px;margin:0;color:var(--muted)}
 .camera-controls{display:flex;gap:5px}.camera-controls button{height:33px;width:34px;border-radius:7px;border:1px solid #53675a;background:#30463b;font-size:20px}
-#board{height:min(63vh,620px);min-height:345px;max-height:620px;background:#c4d4ac;overflow:hidden;position:relative;touch-action:none;isolation:isolate}#board canvas{image-rendering:pixelated;display:block;touch-action:none}
+#board{height:min(63vh,620px);min-height:345px;max-height:620px;background:#446a44;overflow:hidden;position:relative;touch-action:none;isolation:isolate}#board canvas{image-rendering:pixelated;display:block;touch-action:none}
 .board-foot{display:flex;justify-content:space-between;gap:12px;color:#a8b8a9;padding:10px 16px;border-bottom:1px solid #42554a;font-size:11px;line-height:1.55;min-height:46px}.key{font-size:9px;border:1px solid #607268;padding:2px 3px;border-radius:3px;color:#d6dfd1}#status{color:#e8e0b8;text-align:right}
 .hand-heading{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 5px;gap:8px}.hand-heading h3,.side-panel h3{margin:0 0 4px;font-size:15px;font-weight:750}.hint{font-size:11px;color:var(--muted)}
 .hand{display:flex;gap:10px;padding:14px 16px 18px;overflow-x:auto;overflow-y:visible;min-height:174px;scrollbar-width:thin;scrollbar-color:#697e66 #24382f}
@@ -40,3 +40,8 @@ body:has(#controls[open]){overflow:hidden}
 .legend span:nth-child(2):before{background:#e46660}
 .legend span:nth-child(3):before{background:#f5ed9b}
 @media(max-width:510px){.topbar{padding:12px 9px;gap:6px}.top-actions{gap:4px}.icon-button{padding:9px 6px;font-size:11px}.brand{gap:6px}.brand p{display:none}.brand h1{font-size:18px}#controls form{padding:16px}}
+.camera-controls{align-items:center}
+#bearing{min-width:19px;text-align:center;color:#edcd80}
+#board{height:clamp(340px,calc(100dvh - 425px),690px);max-height:none}
+#board canvas{position:absolute;inset:0}
+@media(max-width:700px){#board{height: min(110vw,55vh)}.camera-controls button{width:26px}.board-head h2{font-size:17px}.board-head p{font-size:10px}}

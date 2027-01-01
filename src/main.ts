@@ -14,9 +14,9 @@ app.innerHTML=`
   </header>
   <main class="workspace">
     <section class="game-panel">
-      <div class="board-head"><div><h2>Greenfield</h2><p id="board-summary">16 × 16 · Empty city</p></div><div class="camera-controls"><button id="zoom-out" aria-label="Zoom out">−</button><button id="center" aria-label="Reset camera">◎</button><button id="zoom-in" aria-label="Zoom in">+</button></div></div>
+      <div class="board-head"><div><h2>Greenfield</h2><p id="board-summary">16 × 16 · Empty city</p></div><div class="camera-controls"><button id="ccw" aria-label="Turn left">↶</button><b id="bearing" title="Direction at top">N</b><button id="cw" aria-label="Turn right">↷</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="center" aria-label="Reset camera">◎</button><button id="zoom-in" aria-label="Zoom in">+</button></div></div>
       <div id="board" aria-label="City building grid"></div>
-      <div class="board-foot"><span><span class="key">WASD</span> or right-drag to pan · Scroll to zoom</span><span id="status" role="status">Select a building card or road to start.</span></div>
+      <div class="board-foot"><span><span class="key">WASD</span> or right-drag to pan · Middle-drag to turn</span><span id="status" role="status">Select a building card or road to start.</span></div>
       <div class="hand-heading"><div><h3>Building hand</h3><p id="hand-count">7 available</p></div><span class="hint">Select a card, then choose a tile.</span></div>
       <div id="hand" class="hand" aria-label="Building cards"></div>
     </section>
@@ -30,7 +30,7 @@ app.innerHTML=`
       <div class="turn-bottom"><button id="advance" class="primary">Run simulation <span>→</span></button><p id="advance-hint">Foundation build: checks road access and potential synergies.</p><button id="restart" class="text-button">Restart city</button></div>
     </aside>
   </main>
-  <footer><span>GRIDLOCK · v0.1.1 Foundation prototype</span><span>Original placeholder pixel art · structural review only</span></footer>${controlsMarkup}`;
+  <footer><span>GRIDLOCK · v0.1.2 Foundation prototype</span><span>Greenfield · structural review only</span></footer>${controlsMarkup}`;
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 let city=new City();
 let tool:Tool=null;
@@ -47,8 +47,8 @@ scene=new CityScene(bridge);
 const game=new Phaser.Game({
   type:Phaser.CANVAS,
   parent:'board',width:640,height:640,
-  backgroundColor:'#c4d4ac',pixelArt:true,roundPixels:true,
-  scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
+  backgroundColor:'#446a44',pixelArt:true,roundPixels:true,
+  scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},
   scene:[scene],
   input:{touch:{capture:true}},
   render:{antialias:false,pixelArt:true,roundPixels:true}
@@ -84,7 +84,7 @@ function render(){
   const advance=$<HTMLButtonElement>('advance');
   advance.innerHTML=city.phase==='building'?'Run simulation <span>→</span>':city.phase==='simulation'?'Skip review <span>»</span>':'Begin next turn <span>→</span>';
   $('advance-hint').textContent=city.phase==='building'?'Foundation build: checks road access and potential synergies.':city.phase==='simulation'?'Structural inspection, not vehicle simulation.':'Receive 3 new building cards and 8 road tiles.';
-  const h=$('hand');const oldScroll=h.scrollLeft;
+  const h=$('hand');const previous=new Set(Array.from(h.querySelectorAll('button'),b=>b.dataset.card));const oldScroll=h.scrollLeft;
   h.replaceChildren();
   for(const card of city.hand){
     const def=BUILDINGS[card.building],b=document.createElement('button');
@@ -93,6 +93,8 @@ function render(){
     b.setAttribute('aria-pressed',String(tool?.kind==='card'&&tool.cardId===card.id));
     b.innerHTML=`<span class="card-type">${def.category}</span><span class="sprite-field"><img src="${import.meta.env.BASE_URL}assets/sprites/${def.sprite}.png" alt=""></span><strong>${def.name}</strong><span class="card-meta">1 tile</span>`;
     b.addEventListener('pointerenter',()=>audio.play('hover'));b.addEventListener('click',()=>setTool(tool?.kind==='card'&&tool.cardId===card.id?null:{kind:'card',cardId:card.id}));
+    if(!previous.has(String(card.id))&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      b.animate([{opacity:0,transform:'translateY(14px) rotate(4deg)'},{opacity:1,transform:'none'}],{duration:230,delay:45*(h.children.length%7),fill:'backwards'});
     h.appendChild(b);
   }
   if(!city.hand.length){const empty=document.createElement('p');empty.className='empty-hand';empty.textContent='Your hand is empty. Review your city to receive new cards.';h.appendChild(empty);}
@@ -117,12 +119,14 @@ function advance():void {
     bridge.message('Reviewing road access and potential synergies…');
     scene.startInspection(()=>{city.finishSimulation();render();bridge.message('Review complete.');audio.play('turn');});
   }else if(city.phase==='simulation'){scene.skipInspection();}
-  else{city.nextTurn();tool=null;audio.play('turn');render();scene.refresh();bridge.message('New cards and road tiles received.');}
+  else{city.nextTurn();tool=null;audio.play('turn');render();$('hand').scrollLeft=$('hand').scrollWidth;scene.refresh();bridge.message('New cards and road tiles received.');}
 }
 $('road').addEventListener('click',()=>setTool(tool?.kind==='road'?null:{kind:'road'}));
 $('demolish').addEventListener('click',()=>setTool(tool?.kind==='demolish'?null:{kind:'demolish'}));
 $('undo').addEventListener('click',()=>{if(city.undo()){if(tool?.kind==='card'){const id=tool.cardId;if(!city.hand.some(c=>c.id===id))tool=null;}audio.play('undo');render();scene.refresh();bridge.message('Last construction action undone.');}});
 $('advance').addEventListener('click',advance);
+$('ccw').onclick=()=>scene.turn(-1);
+$('cw').onclick=()=>scene.turn(1);
 $('zoom-in').addEventListener('click',()=>scene.zoom(.15));
 $('zoom-out').addEventListener('click',()=>scene.zoom(-.15));
 $('center').addEventListener('click',()=>scene.resetCamera());
@@ -167,6 +171,8 @@ document.addEventListener('keydown',(e)=>{
   if(e.key.toLowerCase()==='x')$('demolish').click();
   if(e.key==='+'||e.key==='=')$('zoom-in').click();
   if(e.key==='-')$('zoom-out').click();
+  if(e.key.toLowerCase()==='q')scene.turn(-1);
+  if(e.key.toLowerCase()==='e')scene.turn(1);
   if(e.key==='0')$('center').click();
 });
 render();
