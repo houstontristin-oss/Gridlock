@@ -31,7 +31,7 @@ app.innerHTML=`
       <div class="turn-bottom"><button id="advance" class="primary">Run simulation <span>→</span></button><p id="advance-hint">Foundation build: checks road access and potential synergies.</p><button id="restart" class="text-button">Restart city</button></div>
     </aside>
   </main>
-  <footer><span>GRIDLOCK · v0.1.3 Foundation prototype</span><span>Greenfield · structural review only</span></footer>${controlsMarkup}`;
+  <footer><span>GRIDLOCK · v0.1.4 Foundation prototype</span><span>Greenfield · structural review only</span></footer>${controlsMarkup}`;
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 let city=new City();
 let tool:Tool=null;

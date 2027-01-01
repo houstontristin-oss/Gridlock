@@ -8,6 +8,23 @@ export class SoundEffects {
   async unlock():Promise<void>{
     try {this.context??=new AudioContext();if(this.context.state==='suspended')await this.context.resume();}catch{/* Playable without audio */}
   }
+  critter(stage:number):void {
+    const ctx=this.context;
+    if(!ctx||this.muted||ctx.state!=='running')return;
+    const puff=stage===4;
+    const length=puff?.34:.10;
+    const clip=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*length),ctx.sampleRate);
+    const samples=clip.getChannelData(0);
+    let phase=0;
+    for(let i=0;i<samples.length;i++){
+      const t=i/samples.length;
+      phase+=2*Math.PI*(puff?105-53*t+9*Math.sin(40*t):530+stage*65+200*Math.sin(t*4))/ctx.sampleRate;
+      samples[i]=Math.sin(t*Math.PI)*(Math.sin(phase)+.31*Math.sin(phase*2)+.17*(Math.random()-.5))*(puff?.6+.4*Math.sin(100*t):1);
+    }
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=clip;gain.gain.value=puff?.075:.036;
+    source.connect(gain).connect(ctx.destination);source.start();
+  }
   play(cue:Cue):void {
     if(this.muted||!this.context||this.context.state!=='running')return;
     const ctx=this.context,t=ctx.currentTime;

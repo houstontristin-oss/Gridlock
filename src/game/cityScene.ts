@@ -1,3 +1,4 @@
+import {crossing,nearDen,Raccoon} from './woodland';
 import {drawLot,edges,sizes,parkSprite} from './lots';
 import {rotate,orientMask} from './view';
 import {landscape,river} from './valley';
@@ -10,6 +11,7 @@ interface Bridge {city:City; audio:SoundEffects; getTool:()=>Tool; onChange:()=>
 const GRID=16*TILE_SIZE, OFFSET=64;
 export class CityScene extends Phaser.Scene {
   private orientation=0;
+  private raccoon!:Raccoon;
   private turning=false;
   private wind!:Phaser.GameObjects.Graphics;
   private trees:ReturnType<typeof landscape>=[];
@@ -48,12 +50,13 @@ export class CityScene extends Phaser.Scene {
   private lastRoad='';
   private inspectTween?:Phaser.Tweens.Tween;
   constructor(private bridge:Bridge){super('City');}
-  preload():void {for(const id of Object.keys(BUILDINGS))this.load.image(id,id==='park'?parkSprite():import.meta.env.BASE_URL+'assets/sprites/'+id+'.png');}
+  preload():void {for(const id of [...Object.keys(BUILDINGS),"fir","maple","bridge","leaf"])this.load.image(id,id==='park'?parkSprite():import.meta.env.BASE_URL+'assets/sprites/'+id+'.png');}
   create():void {
     this.cameras.main.setBackgroundColor('#446a44');
     this.cameras.main.centerOn(OFFSET+GRID/2,OFFSET+GRID/2);
     this.world=this.textures.createCanvas('valley',2048,2048)!;
     this.add.image(320,320,'valley').setDepth(0);
+    this.raccoon=new Raccoon(this.add.graphics().setDepth(902),this.add.image(0,0,'leaf').setDisplaySize(10,12).setDepth(903).setVisible(false));
     this.wind=this.add.graphics().setDepth(900);
     this.fit();this.scale.on('resize',()=>this.fit());
     this.roads=this.add.graphics().setDepth(1);
@@ -67,7 +70,14 @@ export class CityScene extends Phaser.Scene {
       if(pointer.rightButtonDown()||pointer.middleButtonDown()){
         this.turning=pointer.middleButtonDown();this.dragging=true;this.lastPointer={x:pointer.x,y:pointer.y};return;
       }
-      if(pointer.leftButtonDown()){this.lastRoad='';this.tryAction(this.tile(pointer));}
+      if(pointer.leftButtonDown()){
+        const point=this.cameras.main.getWorldPoint(pointer.x,pointer.y);
+        if(nearDen(point.x,point.y,this.orientation)){
+          const reaction=this.raccoon.tap();
+          if(reaction)void this.bridge.audio.unlock().then(()=>this.bridge.audio.critter(reaction));
+          return;
+        }
+        this.lastRoad='';this.tryAction(this.tile(pointer));}
     });
     this.input.on('pointermove',(pointer:Phaser.Input.Pointer)=>{
       if(this.dragging){
@@ -95,13 +105,15 @@ export class CityScene extends Phaser.Scene {
   }
   private pixel(p:Point){p=rotate(p,this.orientation);return {x:OFFSET+p.x*TILE_SIZE,y:OFFSET+p.y*TILE_SIZE};}
   private drawTerrain(){
-    this.trees=landscape(this.world.context,this.orientation);
+    const art=Object.fromEntries(['maple','fir','bridge'].map(key=>[key,this.textures.get(key).getSourceImage() as HTMLImageElement]));
+    this.trees=landscape(this.world.context,this.orientation,art);
     this.world.refresh();
   }
   private animateValley(t:number){
     const g=this.wind.clear(),cam=this.cameras.main;
     for(let i=0;i<130;i++){
       const y=(i*37+t*6)%1024-200;
+      if(Math.abs(y-crossing.y)<59)continue;
       const p=rotate({x:river(y)+10+i*7%33,y},this.orientation,640);
       if(cam.worldView.contains(p.x,p.y))
         g.fillStyle(0xceffeb,.33+.24*Math.sin(t*2+i)).fillRect(Math.round(p.x),Math.round(p.y),this.orientation%2?1:5,this.orientation%2?5:1);
@@ -272,6 +284,7 @@ export class CityScene extends Phaser.Scene {
   skipInspection():void{this.inspectTween?.complete();}
   update(_time:number,delta:number):void{
     if(!this.cursors||!this.wasd)return;
+    this.raccoon.draw(delta,this.orientation,this.reduced);
     if(!this.reduced&&_time-this.lastFrame>75){this.lastFrame=_time;this.animateValley(_time/1000);}
     const cam=this.cameras.main,speed=.27*delta/cam.zoom;
     if(this.cursors.left.isDown||this.wasd['A']!.isDown)cam.scrollX-=speed;

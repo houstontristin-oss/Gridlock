@@ -17,7 +17,7 @@ Draw a pocket park from slightly above, with one lime maple, one orange maple, a
 ## Sugar maple · 32 × 40
 Draw one Vermont sugar maple from slightly above, with an irregular crown of russet, amber and burnt orange pixel clusters above a short forked brown trunk. Use upper-left sunlight, dark outlines and a transparent background with no ground tile or shadow.
 
-## Balsam fir · 24 × 40
+## Balsam fir · 32 × 40
 Draw a single slender Vermont balsam fir in crisp pixel art from slightly above, with layered emerald boughs and a brown trunk. Keep the lower right deep blue-green, highlight upper-left tips, and use a transparent background with no ground tile or shadow.
 
 ## Covered bridge · 96 × 64

@@ -1,3 +1,4 @@
+import {crossing,den,drawBridge} from './woodland';
 import {rotate} from './view';
 type Tree={x:number;y:number;type:number;size:number};
 const palettes=[
@@ -8,7 +9,7 @@ const palettes=[
  ['#193e38','#215747','#33745a','#509461','#7db25f']
 ];
 export function river(y:number){return -65+Math.round(27*Math.sin(y/85)+15*Math.sin(y/39)+5*Math.cos(y/12));}
-export function landscape(ctx:CanvasRenderingContext2D,orientation:number){
+export function landscape(ctx:CanvasRenderingContext2D,orientation:number,art:Record<string,HTMLImageElement>){
  let seed=971;
  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  const int=(n:number)=>Math.floor(random()*n);
@@ -18,7 +19,7 @@ export function landscape(ctx:CanvasRenderingContext2D,orientation:number){
  const trees:Tree[]=[];
  const pt=(x:number,y:number)=>rotate({x,y},orientation,640);
  const span=2048;
- ctx.save();ctx.translate(704,704);
+ ctx.save();ctx.translate(704,704);ctx.imageSmoothingEnabled=false;
  ctx.save();ctx.translate(320,320);ctx.rotate(orientation*Math.PI/2);ctx.translate(-320,-320);
  rect(-704,-704,span,span,'#719b53');
  for(let y=-704;y<1344;y+=4){
@@ -60,38 +61,35 @@ export function landscape(ctx:CanvasRenderingContext2D,orientation:number){
  for(let i=0;i<6900;i++){
   const x=int(span)-704,y=int(span)-704;
   if(x>river(y)-8&&x<river(y)+75)continue;
+  if(Math.abs(x-crossing.x)<69&&Math.abs(y-crossing.y)<68)continue;
+  if(Math.abs(x-den.x)<26&&Math.abs(y-den.y)<30)continue;
   const a=pt(x,y);
   if(a.x>42&&a.x<598&&a.y>48&&a.y<620)continue;
   const density=Math.sin(x/51)+Math.sin(y/61)+Math.cos((x+y)/36);
   if(density<-.45&&random()<.83)continue;
   trees.push({...a,type:[0,0,4,4,1,1,2,3][int(8)]!,size:8+int(9)});
  }
+ drawBridge(ctx,orientation,art.bridge!);
  trees.sort((a,b)=>a.y-b.y);
  for(const {x,y,type,size:s} of trees){
   const pal=palettes[type]!;
   rect(x-s+3,y-3,s*2,5,'#1f503b66');rect(x-2,y-s,5,s,'#513f2c');rect(x-1,y-s,2,s-1,'#966941');
-  if(type===0||type===4){
-   for(let j=0;j<3;j++){
-    const height=s*(2.55-j*.62);
-    for(let k=0;k<s;k+=2){
-     const w=Math.max(1,Math.floor(k*(.55+j*.13)));
-     rect(x-w-1,y-height+k,2*w+3,3,pal[0]!);
-     rect(x-w,y-height+k,2*w+1,2,pal[1]!);
-     rect(x-w,y-height+k,w+1,2,pal[k<s*.42?3:2]!);
-     if(k%4===0)rect(x-w,y-height+k,2,2,pal[4]!);
-    }
-   }
+  const width=Math.round(1.85*s);
+  const height=Math.round(1.25*width);
+  if(type===0||type===4||type===2||type===3){
+    const fir=type===0||type===4;
+    ctx.drawImage(fir?art.fir!:art.maple!,x-Math.floor(width/2),y-height,width,height);
   }else{
-   for(const [dx,dy,r] of [[0,-1,1],[-.48,-1.45,.65],[.42,-1.41,.65],[0,-1.91,.69]] as const){
-    const radius=Math.floor(s*r);
-    for(let k=-radius;k<=radius;k+=2){
-     const w=Math.floor(Math.sqrt(radius*radius-k*k));
-     const xx=x+dx*s,yy=y+dy*s+k;
-     rect(xx-w-1,yy,2*w+2,3,pal[0]!);
-     rect(xx-w,yy,2*w,2,pal[k>radius*.5?1:2]!);
-     if(k<radius*.4)rect(xx-w,yy,Math.floor(w*1.2),2,pal[k<-radius*.45?4:3]!);
+    for(const [dx,dy,r] of [[0,-1,1],[-.48,-1.45,.65],[.42,-1.41,.65],[0,-1.91,.69]] as const){
+      const radius=Math.floor(s*r);
+      for(let k=-radius;k<=radius;k+=2){
+        const w=Math.floor(Math.sqrt(radius*radius-k*k));
+        const xx=x+dx*s,yy=y+dy*s+k;
+        rect(xx-w-1,yy,2*w+2,3,pal[0]!);
+        rect(xx-w,yy,2*w,2,pal[k>radius*.5?1:2]!);
+        if(k<radius*.4)rect(xx-w,yy,Math.floor(w*1.2),2,pal[k<-radius*.45?4:3]!);
+      }
     }
-   }
   }
  }
  ctx.restore();

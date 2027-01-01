@@ -4,7 +4,7 @@
 
 I am developing Gridlock as an original turn-based city-building strategy game. I want a compact browser game where planning a city, combining buildings and solving transportation problems is enjoyable even without constant progression rewards.
 
-## v0.1.3 — Greenfield neighborhoods
+## v0.1.4 — Greenfield wildlife
 
 This is the first playable prototype. Place six user-supplied building designs using cards, connect them with road tiles, review local road access and potential synergies, and begin another turn.
 
@@ -62,3 +62,6 @@ The six 32 × 48 PNGs are the supplied drafts with lossless format conversion wh
 
 ### Neighborhood rendering
 Lots share sidewalks, and a driveway reaches each directly adjacent road. These details are cosmetic. A walking path between two lots does not give both road access. Junctions only show zebra stripes toward straight road segments. The original park file is preserved. A flat pair of trees and a bench drawn in src/game/lots.ts temporarily replace its raised base in the card and on the map. The current facades face the camera while the board turns.
+
+### Woodland details
+I added two 32 × 40 tree designs, a 96 × 64 covered bridge and a small interactive raccoon. Tap the raccoon by the river multiple times within a few seconds. The sound toggle also controls its reactions. These details have no effect on roads, budgets or score. The bridge is scenery with a simplified end-on view. On a narrow screen, pan or zoom out for a better look. Run `npm run validate:art` to check all ten RGBA exports.
